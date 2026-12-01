@@ -146,14 +146,15 @@ EOF
                     done
                     curl -f http://127.0.0.1:8000/index >/dev/null
                     docker run --rm \
-                      --network host \
-                      -v "$WORKSPACE/zap-reports:/zap/wrk/:rw" \
-                      ghcr.io/zaproxy/zaproxy:stable \
-                      zap-baseline.py \
-                      -t http://127.0.0.1:8000/index \
-                      -J zap-report.json \
-                      -r zap-report.html \
-                      -I || true
+                        --user root \
+                        --network host \
+                        -v "$WORKSPACE/zap-reports:/zap/wrk/:rw" \
+                        ghcr.io/zaproxy/zaproxy:stable \
+                        zap-baseline.py \
+                        -t http://127.0.0.1:8000/index \
+                        -J zap-report.json \
+                        -r zap-report.html \
+                        -I || true
                 '''
             }
         }
