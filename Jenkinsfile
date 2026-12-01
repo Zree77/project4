@@ -139,18 +139,18 @@ EOF
                     PF_PID=$!
                     trap 'kill $PF_PID 2>/dev/null || true' EXIT
                     for i in $(seq 1 60); do
-                        if curl -fsS http://127.0.0.1:8000/ >/dev/null 2>&1; then
+                        if curl -fsS http://127.0.0.1:8000/index >/dev/null 2>&1; then
                             break
                         fi
                         sleep 3
                     done
-                    curl -f http://127.0.0.1:8000/ >/dev/null
+                    curl -f http://127.0.0.1:8000/index >/dev/null
                     docker run --rm \
                       --network host \
                       -v "$WORKSPACE/zap-reports:/zap/wrk/:rw" \
                       ghcr.io/zaproxy/zaproxy:stable \
                       zap-baseline.py \
-                      -t http://127.0.0.1:8000/ \
+                      -t http://127.0.0.1:8000/index \
                       -J zap-report.json \
                       -r zap-report.html \
                       -I || true
@@ -179,3 +179,4 @@ EOF
         }
     }
 }
+
