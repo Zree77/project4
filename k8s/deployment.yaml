@@ -39,7 +39,7 @@ spec:
               cpu: 500m
               memory: 512Mi
         - name: django
-          image: 658469473117.dkr.ecr.ap-south-1.amazonaws.com/project4:build-2
+          image: 658469473117.dkr.ecr.ap-south-1.amazonaws.com/project4:build-3
           ports:
             - containerPort: 8000
           command:
