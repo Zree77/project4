@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: project4-service
+  namespace: project4
+spec:
+  type: ClusterIP
+  selector:
+    app: project4
+  ports:
+    - port: 80
+      targetPort: 8000

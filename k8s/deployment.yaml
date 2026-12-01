@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: project4
+  namespace: project4
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: project4
+  template:
+    metadata:
+      labels:
+        app: project4
+    spec:
+      containers:
+        - name: mariadb
+          image: mariadb:10.11
+          env:
+            - name: MYSQL_DATABASE
+              value: complaint_db
+            - name: MYSQL_ALLOW_EMPTY_PASSWORD
+              value: "yes"
+          ports:
+            - containerPort: 3306
+          volumeMounts:
+            - name: mysql-storage
+              mountPath: /var/lib/mysql
+            - name: mysql-init
+              mountPath: /docker-entrypoint-initdb.d/init.sql
+              subPath: init.sql
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+        - name: django
+          image: 658469473117.dkr.ecr.ap-south-1.amazonaws.com/project4:latest
+          ports:
+            - containerPort: 8000
+          command:
+            - sh
+            - -c
+            - |
+              python -c "import socket,time; s=socket.socket(); exec('while True:\n try: s.connect((\"127.0.0.1\",3306)); break\n except OSError: time.sleep(3)')" &&
+              exec gunicorn project4.wsgi:application --bind 0.0.0.0:8000
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: media-storage
+              mountPath: /app/media
+      volumes:
+        - name: mysql-storage
+          persistentVolumeClaim:
+            claimName: project4-mysql-pvc
+        - name: mysql-init
+          configMap:
+            name: project4-mysql-init
+        - name: media-storage
+          emptyDir: {}
